@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Under Sea — 3D Underwater Simulation</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css" />
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+<body>
+
+  <!-- 3D Canvas mounts here -->
+  <div id="scene-container"></div>
+
+  <!-- Vignette / water tint overlay (depth feel) -->
+  <div id="vignette"></div>
+  <div id="flash"></div>
+
+  <!-- Loading Screen -->
+  <div id="loader">
+    <div class="loader-inner">
+      <div class="loader-bubbles"><span></span><span></span><span></span><span></span><span></span></div>
+      <h2>UNDER SEA</h2>
+      <p>Diving in<span class="dots"><span>.</span><span>.</span><span>.</span></span></p>
+      <div class="loader-bar"><div id="loader-progress"></div></div>
+    </div>
+  </div>
+
+  <!-- Header -->
+  <header id="hud-top">
+    <div class="brand">
+      <div class="brand-icon">🫧</div>
+      <div>
+        <h1>UNDER&nbsp;SEA</h1>
+        <p>3D UNDERWATER SIMULATION · THREE.JS</p>
+      </div>
+    </div>
+    <div class="hud-stats">
+      <div class="stat"><label>DEPTH</label><strong id="stat-depth">-18.0 m</strong></div>
+      <div class="stat"><label>TEMP</label><strong id="stat-temp">24.6°C</strong></div>
+      <div class="stat"><label>FISH</label><strong id="stat-fish">0</strong></div>
+      <div class="stat"><label>FPS</label><strong id="stat-fps">60</strong></div>
+    </div>
+  </header>
+
+  <!-- Control Panel -->
+  <aside id="panel">
+    <div class="panel-head">
+      <span>⚙ CONTROLS</span>
+      <button id="panel-toggle" title="Collapse panel">—</button>
+    </div>
+
+    <div id="panel-body">
+      <section>
+        <h3>🌊 Environment</h3>
+        <div class="seg" id="mode-seg">
+          <button data-mode="day" class="active">☀️ Day</button>
+          <button data-mode="sunset">🌅 Sunset</button>
+          <button data-mode="night">🌙 Deep</button>
+        </div>
+
+        <label class="slider-row">
+          <span>Water Clarity <b id="val-clarity">70%</b></span>
+          <input type="range" id="clarity" min="0" max="100" value="70">
+        </label>
+        <label class="slider-row">
+          <span>Sunlight <b id="val-light">80%</b></span>
+          <input type="range" id="sunlight" min="0" max="100" value="80">
+        </label>
+        <label class="slider-row">
+          <span>Current Speed <b id="val-current">50%</b></span>
+          <input type="range" id="current" min="0" max="100" value="50">
+        </label>
+      </section>
+
+      <section>
+        <h3>🐠 Marine Life</h3>
+        <label class="slider-row">
+          <span>Fish Count <b id="val-fish">46</b></span>
+          <input type="range" id="fish-count" min="0" max="90" value="46" step="2">
+        </label>
+        <div class="btn-row">
+          <button id="btn-feed">🍞 Feed Fish</button>
+          <button id="btn-bubbles" class="toggle active">🫧 Bubbles</button>
+        </div>
+        <div class="btn-row">
+          <button id="btn-shark">🦈 Call Shark</button>
+          <button id="btn-turtle" class="toggle active">🐢 Turtle</button>
+        </div>
+      </section>
+
+      <section>
+        <h3>🎥 Camera</h3>
+        <div class="seg" id="cam-seg">
+          <button data-cam="orbit" class="active">Orbit</button>
+          <button data-cam="tour">Auto Tour</button>
+          <button data-cam="turtle">Follow 🐢</button>
+        </div>
+        <label class="slider-row">
+          <span>Camera Height <b id="val-height">6 m</b></span>
+          <input type="range" id="cam-height" min="1" max="22" value="6">
+        </label>
+        <div class="btn-row">
+          <button id="btn-rays" class="toggle active">☀️ Light Rays</button>
+          <button id="btn-pause">⏸ Pause</button>
+        </div>
+      </section>
+
+      <p class="hint">
+        Drag to orbit · Scroll to zoom · Right-drag to pan<br>
+        <b>Click water</b> to release bubbles &amp; attract fish
+      </p>
+    </div>
+  </aside>
+
+  <!-- Bottom hint bar -->
+  <div id="hint-bar">
+    <span>🖱️ Drag — Orbit</span><span class="dot">•</span>
+    <span>Scroll — Zoom</span><span class="dot">•</span>
+    <span>Click Water — Bubble Burst</span><span class="dot">•</span>
+    <span class="hide-mobile">Press <kbd>F</kbd> Feed · <kbd>Space</kbd> Pause · <kbd>R</kbd> Reset Cam</span>
+  </div>
+
+  <div id="toast"></div>
+
+  <script type="module" src="main.js"></script>
+</body>
+</html>
