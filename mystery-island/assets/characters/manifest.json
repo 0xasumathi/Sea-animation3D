@@ -1,0 +1,4 @@
+{
+  "glb": null,
+  "_comment": "Drop a Blender/Mixamo explorer GLB next to this file and set \"glb\" to its name (e.g. \"explorer.glb\"). The engine then loads it via AnimationMixer. Null = built-in procedural explorer."
+}

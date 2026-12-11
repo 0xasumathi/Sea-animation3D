@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>Mystery Island – The Lost Treasure</title>
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;800&family=Outfit:wght@300;400;600;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css" />
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+<body>
+  <div id="scene-container"></div>
+  <div id="vignette"></div>
+  <div id="letterbox-top" class="letterbox"></div>
+  <div id="letterbox-bottom" class="letterbox"></div>
+
+  <!-- Loading -->
+  <div id="loader">
+    <div class="loader-inner">
+      <div class="loader-coin">🪙</div>
+      <h2>MYSTERY ISLAND</h2>
+      <p id="loader-text">Charting the island…</p>
+      <div class="loader-bar"><div id="loader-progress"></div></div>
+    </div>
+  </div>
+
+  <!-- ============ MAIN MENU ============ -->
+  <div id="menu" class="hidden">
+    <div class="menu-title">
+      <div class="menu-kicker">✦ AN INTERACTIVE 3D ADVENTURE ✦</div>
+      <h1>MYSTERY<br>ISLAND</h1>
+      <p class="menu-sub">— THE LOST TREASURE —</p>
+    </div>
+    <nav class="menu-buttons">
+      <button id="btn-new" class="menu-btn primary">▶ Start New Game</button>
+      <button id="btn-continue" class="menu-btn">⏵ Continue Game</button>
+      <button id="btn-levels" class="menu-btn">🗺️ Select Level</button>
+      <button id="btn-howto" class="menu-btn">🎮 How to Play</button>
+      <button id="btn-settings" class="menu-btn">⚙ Settings</button>
+      <button id="btn-credits" class="menu-btn">🏆 Credits</button>
+    </nav>
+    <div id="menu-note"></div>
+
+    <!-- Level select panel -->
+    <section id="panel-levels" class="menu-panel hidden">
+      <h3>Select Level</h3>
+      <div class="level-cards">
+        <button class="level-card" data-level="1"><strong>1 · Lost Forest</strong><span>Dense jungle, river &amp; the ancient map</span></button>
+        <button class="level-card" data-level="2"><strong>2 · Secret Cave</strong><span>Glowing crystals &amp; the symbol puzzle</span></button>
+        <button class="level-card" data-level="3"><strong>3 · Ancient Temple</strong><span>Moving platforms &amp; stone secrets</span></button>
+        <button class="level-card" data-level="4"><strong>4 · Lost Treasure</strong><span>The final chamber awaits</span></button>
+      </div>
+      <p class="panel-hint" id="level-lock-hint">Complete a level to unlock the next.</p>
+      <button class="menu-btn small back-btn" data-back="panel-levels">← Back</button>
+    </section>
+
+    <!-- How to play -->
+    <section id="panel-howto" class="menu-panel hidden">
+      <h3>How to Play</h3>
+      <div class="howto-grid">
+        <div><kbd>W A S D</kbd><span>Move (or Arrow Keys)</span></div>
+        <div><kbd>Space</kbd><span>Jump</span></div>
+        <div><kbd>Shift</kbd><span>Run</span></div>
+        <div><kbd>E</kbd><span>Interact / Open / Collect clue</span></div>
+        <div><kbd>Mouse drag</kbd><span>Rotate camera · Wheel = zoom</span></div>
+        <div><kbd>Esc</kbd><span>Pause menu</span></div>
+        <div><kbd>📱 Touch</kbd><span>Left joystick to move, drag right side for camera, buttons to jump / run / interact</span></div>
+      </div>
+      <p class="panel-hint">Collect coins 🪙, find keys 🔑, solve puzzles, and follow the mission tracker at the bottom of the screen. Watch the mini-map (top-right) for collectibles and the glowing exit.</p>
+      <button class="menu-btn small back-btn" data-back="panel-howto">← Back</button>
+    </section>
+
+    <!-- Settings -->
+    <section id="panel-settings" class="menu-panel hidden">
+      <h3>Settings</h3>
+      <label class="set-row"><span>Music &amp; Sound Volume <b id="set-vol-label">70%</b></span><input type="range" id="set-volume" min="0" max="100" value="70"></label>
+      <label class="set-row check"><span>Mute all sound</span><input type="checkbox" id="set-mute"></label>
+      <label class="set-row"><span>Camera Sensitivity <b id="set-sens-label">1.0×</b></span><input type="range" id="set-sens" min="40" max="200" value="100"></label>
+      <label class="set-row"><span>Graphics Quality</span>
+        <select id="set-quality"><option value="auto" selected>Auto (recommended)</option><option value="low">Low (fast)</option><option value="medium">Medium</option><option value="high">High (pretty)</option></select>
+      </label>
+      <label class="set-row check"><span>Reduce camera motion</span><input type="checkbox" id="set-reduce-motion"></label>
+      <button id="btn-reset-save" class="menu-btn small danger">🗑 Reset Saved Progress</button>
+      <button class="menu-btn small back-btn" data-back="panel-settings">← Back</button>
+    </section>
+
+    <!-- Credits -->
+    <section id="panel-credits" class="menu-panel hidden">
+      <h3>Credits</h3>
+      <p class="credits-text"><strong>MYSTERY ISLAND – THE LOST TREASURE</strong><br>
+      A complete 3D adventure built with Three.js (WebGL), procedural Blender-style
+      modelled environments, Mixamo-compatible character animation, and the Web Audio API.<br><br>
+      Engine &amp; Gameplay · Three.js<br>
+      Character · Procedural rigged explorer (drop-in `assets/characters/explorer.glb` supported)<br>
+      Sound · Procedural Web Audio ambience &amp; effects<br>
+      Thanks for playing — may the treasure be yours! 🪙</p>
+      <button class="menu-btn small back-btn" data-back="panel-credits">← Back</button>
+    </section>
+
+    <div class="menu-foot">Drag to look around the island · Progress saves automatically in your browser</div>
+  </div>
+
+  <!-- ============ HUD ============ -->
+  <div id="hud" class="hidden">
+    <div class="hud-left panel">
+      <div class="hud-name">🧭 EXPLORER</div>
+      <div class="health-row"><span>❤️</span><div class="health-bar"><div id="health-fill"></div></div><b id="health-text">100</b></div>
+      <div class="hud-status" id="hud-status">Ready</div>
+      <div class="inventory" id="inventory"></div>
+    </div>
+    <div class="hud-right">
+      <div class="panel hud-map-wrap">
+        <div class="hud-level" id="hud-level">Level 1 · Lost Forest</div>
+        <canvas id="minimap" width="150" height="150"></canvas>
+        <div class="hud-score-row"><span>⭐ Score <b id="hud-score">0</b></span><span>🪙 <b id="hud-coins">0</b></span></div>
+      </div>
+      <button id="btn-mute-hud" class="hud-icon-btn" title="Mute / unmute">🔊</button>
+      <button id="btn-pause-hud" class="hud-icon-btn" title="Pause (Esc)">⏸</button>
+    </div>
+    <div class="hud-bottom">
+      <div class="mission panel">
+        <div class="mission-title">📌 <span id="mission-title">Mission</span></div>
+        <div id="mission-text">Explore the island…</div>
+        <div id="mission-progress" class="mission-progress"></div>
+      </div>
+      <div id="prompt" class="hidden">[E] Interact</div>
+    </div>
+    <button id="btn-skip-cine" class="hidden">Skip cinematic ⏩</button>
+  </div>
+
+  <!-- Touch controls -->
+  <div id="touch-ui" class="hidden">
+    <div id="joystick"><div id="joystick-knob"></div></div>
+    <div class="touch-buttons">
+      <button id="btn-touch-interact">E</button>
+      <button id="btn-touch-jump">⤒</button>
+      <button id="btn-touch-run">🏃</button>
+    </div>
+  </div>
+
+  <!-- Toast / objective banner -->
+  <div id="toast"></div>
+  <div id="objective-banner" class="hidden"><div id="objective-banner-text"></div></div>
+
+  <!-- Puzzle modal -->
+  <div id="puzzle-modal" class="hidden">
+    <div class="puzzle-card">
+      <h3 id="puzzle-title">Ancient Puzzle</h3>
+      <p id="puzzle-clue"></p>
+      <div id="puzzle-body"></div>
+      <div id="puzzle-progress"></div>
+      <p id="puzzle-feedback"></p>
+      <button id="puzzle-close" class="menu-btn small">Step Away (Esc)</button>
+    </div>
+  </div>
+
+  <!-- Confirm modal -->
+  <div id="confirm-modal" class="hidden">
+    <div class="puzzle-card small-card">
+      <h3 id="confirm-title">Are you sure?</h3>
+      <p id="confirm-text"></p>
+      <div class="confirm-btns">
+        <button id="confirm-yes" class="menu-btn small danger">Yes</button>
+        <button id="confirm-no" class="menu-btn small">Cancel</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Pause -->
+  <div id="pause-menu" class="hidden">
+    <div class="pause-card">
+      <h2>⏸ Paused</h2>
+      <button id="btn-resume" class="menu-btn primary">▶ Resume</button>
+      <button id="btn-pause-settings" class="menu-btn">⚙ Settings</button>
+      <button id="btn-restart-level" class="menu-btn">↻ Restart Level</button>
+      <button id="btn-pause-menu" class="menu-btn">🏠 Main Menu</button>
+      <div id="pause-settings-inline" class="hidden">
+        <label class="set-row"><span>Volume <b id="pause-vol-label">70%</b></span><input type="range" id="pause-volume" min="0" max="100" value="70"></label>
+        <label class="set-row check"><span>Mute</span><input type="checkbox" id="pause-mute"></label>
+      </div>
+    </div>
+  </div>
+
+  <!-- Level complete -->
+  <div id="level-complete" class="hidden">
+    <div class="pause-card">
+      <div class="complete-icon">🧭</div>
+      <h2 id="complete-title">Level Complete!</h2>
+      <p id="complete-stats"></p>
+      <button id="btn-next-level" class="menu-btn primary">Next Level ▶</button>
+      <button id="btn-replay-level" class="menu-btn">↻ Replay Level</button>
+      <button id="btn-complete-menu" class="menu-btn">🏠 Main Menu</button>
+    </div>
+  </div>
+
+  <!-- Victory -->
+  <div id="victory" class="hidden">
+    <div class="victory-card">
+      <div class="victory-icon">🏆</div>
+      <h2 class="victory-title">YOU FOUND THE LOST TREASURE!</h2>
+      <h3 class="victory-sub">🎉 YOU WIN! 🎉</h3>
+      <div id="victory-stats" class="victory-stats"></div>
+      <button id="btn-play-again" class="menu-btn primary">↻ Play Again</button>
+      <button id="btn-victory-menu" class="menu-btn">🏠 Main Menu</button>
+    </div>
+  </div>
+
+  <script type="module" src="src/main.js"></script>
+</body>
+</html>
